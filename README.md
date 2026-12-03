@@ -39,12 +39,12 @@ Coming next: React Router, TypeScript.
 ### Prerequisites
 
 - Node.js 20 or newer
-- The [Finanzas API](https://github.com/<your-username>/finanzas-api) running locally (default: `http://localhost:3000`)
+- The [Finanzas API](https://github.com/Urbina-Dev/Finance-tracker) running locally (default: `http://localhost:3000`)
 
 ### Installation
 
 ```bash
-git clone https://github.com/<your-username>/finanzas-web.git
+git clone https://github.com/Urbina-Dev/Finanzas-web
 cd finanzas-web
 npm install
 ```
@@ -120,7 +120,7 @@ Components will be split into their own files as the interface grows.
 
 ## Related
 
-- Backend: [finanzas-api](https://github.com/<your-username>/finanzas-api)
+- Backend: [finanzas-api](https://github.com/Urbina-Dev/Finance-tracker)
 
 ## Author
 
