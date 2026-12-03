@@ -11,11 +11,15 @@ function App() {
     async function loadExpenses() {
       try {
         const response = await fetch(`${API_URL}/expenses`);
+        if(!response.ok) {
+          const body = await response.json().catch(()=>null)
+          throw new Error(body?.error ?? `HTTP ${response.status}`);
+
+        }
         const data = await response.json();
-        if(!response.ok) throw new Error(`HTTP ${response.status}, ${data.error}`);
         setExpenses(data)
-      } catch (error) {
-        setError(error.message)
+      } catch (err) {
+        setError(err.message)
       } finally{
         setLoading(false);
       }
