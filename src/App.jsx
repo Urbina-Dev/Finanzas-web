@@ -6,21 +6,26 @@ function App() {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const initialState = {
+    description: "",
+    amount: "",
+    category: "general",
+  }
+  const [form, setForm] = useState(initialState);
 
   useEffect(() => {
     async function loadExpenses() {
       try {
         const response = await fetch(`${API_URL}/expenses`);
-        if(!response.ok) {
-          const body = await response.json().catch(()=>null)
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
           throw new Error(body?.error ?? `HTTP ${response.status}`);
-
         }
         const data = await response.json();
-        setExpenses(data)
+        setExpenses(data);
       } catch (err) {
-        setError(err.message)
-      } finally{
+        setError(err.message);
+      } finally {
         setLoading(false);
       }
     }
@@ -30,9 +35,80 @@ function App() {
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
 
+  const handleDelete = async (id) => {
+    try {
+      const response = await fetch(`${API_URL}/expenses/${id}`, {
+        method: "DELETE",
+      });
+      const responseBody = await response.json().catch(() => null);
+      if (!response.ok)
+        throw new Error(`${responseBody?.error ?? response.status} `);
+
+      setExpenses((prev) => prev.filter((e) => e.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const formAmount = Number(form.amount)
+    if(form.description.trim() === '' || !Number.isFinite(formAmount) || formAmount<=0  ){
+      alert("Description must be longer, amount cannot be zero or less, amount needs to be a number")
+      return
+    }
+    try {
+      const response = await fetch(`${API_URL}/expenses`, {method:"POST", body: JSON.stringify({...form, amount: formAmount}), headers: {
+      "Content-type": "application/json"
+    }} )
+    const responseBody = await response.json().catch(()=>null)
+      if(!response.ok ) throw new Error(`${responseBody?.error ?? response.status}`)
+      setExpenses(prev=> [...prev, responseBody])
+      setForm(initialState)
+    } catch (err) {
+      setError(err.message)
+    }
+  };
   return (
     <main>
       <h1>Finanzas</h1>
+      <form onSubmit={handleSubmit}>
+        <input
+          name="description"
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+          }
+          value={form.description}
+          placeholder="Description"
+          required
+        />
+        <input
+          name="amount"
+          type="number"
+          min="1"
+          step="1"
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+          }
+          value={form.amount}
+          placeholder="Amount"
+          required
+        />
+        <select
+          name="category"
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+          }
+          value={form.category}
+        >
+          <option value="general">General</option>
+          <option value="food">Food</option>
+          <option value="transport">Transport</option>
+          <option value="home">Home</option>
+        </select>
+        <button type="submit">Agregar</button>
+      </form>
+
       {expenses.length === 0 ? (
         <p>No expenses yet.</p>
       ) : (
@@ -40,6 +116,7 @@ function App() {
           {expenses.map((expense) => (
             <li key={expense.id}>
               {expense.description}: ${expense.amount} ({expense.category})
+              <button onClick={() => handleDelete(expense.id)}>Delete</button>
             </li>
           ))}
         </ul>
