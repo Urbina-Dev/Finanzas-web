@@ -37,6 +37,7 @@ function App() {
   if (error) return <p>Error: {error}</p>;
 
   const handleDelete = async (id) => {
+    console.log(id)
     setActionError(null);
     try {
       const response = await fetch(`${API_URL}/expenses/${id}`, {
